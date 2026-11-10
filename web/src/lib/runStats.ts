@@ -37,9 +37,11 @@ function nextDay(d: Date): Date {
 export function periodRange(period: Period, today: Date): { from?: string; prevFrom?: string } {
   if (period === "all") return {};
   if (period === "1w") {
+    // Calendar week, always Monday–Sunday; the previous window is the whole week before.
+    const sinceMonday = (today.getDay() + 6) % 7;
     const daysAgo = (n: number) =>
       toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - n));
-    return { from: daysAgo(6), prevFrom: daysAgo(13) };
+    return { from: daysAgo(sinceMonday), prevFrom: daysAgo(sinceMonday + 7) };
   }
   const n = MONTHS[period];
   return {
@@ -48,12 +50,19 @@ export function periodRange(period: Period, today: Date): { from?: string; prevF
   };
 }
 
-/** Runs starting before `date` go to `previous`, the rest to `current`. */
-export function splitAt(runs: RunSummary[], date: string | undefined) {
+/**
+ * Runs starting on/after `date` go to `current`; earlier ones go to `previous`,
+ * except those before `prevFrom` (outside both windows), which are dropped.
+ */
+export function splitAt(runs: RunSummary[], date: string | undefined, prevFrom?: string) {
   if (!date) return { current: runs, previous: [] as RunSummary[] };
   const current: RunSummary[] = [];
   const previous: RunSummary[] = [];
-  for (const r of runs) (r.startLocal.slice(0, 10) >= date ? current : previous).push(r);
+  for (const r of runs) {
+    const day = r.startLocal.slice(0, 10);
+    if (day >= date) current.push(r);
+    else if (!prevFrom || day >= prevFrom) previous.push(r);
+  }
   return { current, previous };
 }
 

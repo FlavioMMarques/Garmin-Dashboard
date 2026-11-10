@@ -102,12 +102,15 @@ describe("RunningPage", () => {
     expect(summary().queryByText(/vs /)).not.toBeInTheDocument();
   });
 
-  it("filters the last 7 days with '1 semana', compared with the week before", async () => {
-    // 5 km in the week before (Oct 23–29), 8 km in the last 7 days (Oct 30–Nov 5)
+  it("filters this Monday–Sunday week with '1 semana', compared with the week before", async () => {
+    // Today is Thursday 5 Nov: this week from Mon 2 Nov (8 km) vs Mon 26 Oct – Sun 1 Nov (5 km).
+    // Sunday 25 Oct belongs to the week before that, so it is left out.
     const weekRuns = [
-      run(1, "2026-10-25 07:00:00", 5000, 1500),
-      run(2, "2026-10-30 07:00:00", 3000, 900),
-      run(3, "2026-11-05 07:00:00", 5000, 1500),
+      run(1, "2026-10-25 07:00:00", 21000, 6300),
+      run(2, "2026-10-26 07:00:00", 2000, 600),
+      run(3, "2026-11-01 07:00:00", 3000, 900),
+      run(4, "2026-11-02 07:00:00", 3000, 900),
+      run(5, "2026-11-05 07:00:00", 5000, 1500),
     ];
     const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () =>
       Response.json({ runs: weekRuns }),
@@ -121,7 +124,7 @@ describe("RunningPage", () => {
       "true",
     );
     expect(await summary().findByText("8,0 km")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.map(([u]) => String(u))).toContain("/api/runs?from=2026-10-23");
+    expect(fetchMock.mock.calls.map(([u]) => String(u))).toContain("/api/runs?from=2026-10-26");
     const distance = summary().getByText("Distância").closest(".stat-tile")!;
     expect(distance).toHaveTextContent("+60%");
     expect(distance).toHaveTextContent("vs semana anterior");
