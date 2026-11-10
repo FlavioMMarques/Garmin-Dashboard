@@ -1,15 +1,16 @@
 import type { RunSummary } from "../api/runs";
 
-export type Period = "3m" | "6m" | "1y" | "all";
+export type Period = "1w" | "3m" | "6m" | "1y" | "all";
 
 export const PERIODS: { id: Period; label: string }[] = [
+  { id: "1w", label: "1 semana" },
   { id: "3m", label: "3 meses" },
   { id: "6m", label: "6 meses" },
   { id: "1y", label: "1 ano" },
   { id: "all", label: "Tudo" },
 ];
 
-const MONTHS: Record<Exclude<Period, "all">, number> = { "3m": 3, "6m": 6, "1y": 12 };
+const MONTHS: Record<Exclude<Period, "1w" | "all">, number> = { "3m": 3, "6m": 6, "1y": 12 };
 
 const pad2 = (n: number) => n.toString().padStart(2, "0");
 
@@ -35,6 +36,11 @@ function nextDay(d: Date): Date {
  */
 export function periodRange(period: Period, today: Date): { from?: string; prevFrom?: string } {
   if (period === "all") return {};
+  if (period === "1w") {
+    const daysAgo = (n: number) =>
+      toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - n));
+    return { from: daysAgo(6), prevFrom: daysAgo(13) };
+  }
   const n = MONTHS[period];
   return {
     from: toIsoDate(nextDay(minusMonths(today, n))),

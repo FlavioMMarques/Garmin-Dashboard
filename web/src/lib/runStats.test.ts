@@ -38,6 +38,10 @@ describe("periodRange", () => {
     expect(periodRange("1y", today)).toEqual({ from: "2025-11-06", prevFrom: "2024-11-06" });
   });
 
+  it("covers the last 7 days for '1w', against the 7 days before", () => {
+    expect(periodRange("1w", today)).toEqual({ from: "2026-10-30", prevFrom: "2026-10-23" });
+  });
+
   it("has no bounds for 'all'", () => {
     expect(periodRange("all", today)).toEqual({});
   });
