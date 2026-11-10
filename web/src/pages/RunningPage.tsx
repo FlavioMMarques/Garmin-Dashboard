@@ -130,9 +130,9 @@ export function RunningPage({ today = new Date() }: { today?: Date }) {
   const ytdQuery = useRuns(`${year - 1}-01-01`);
 
   const { current, previous, totals, prevTotals } = useMemo(() => {
-    const { current, previous } = splitAt(data ?? [], range.from);
+    const { current, previous } = splitAt(data ?? [], range.from, range.prevFrom);
     return { current, previous, totals: summarize(current), prevTotals: summarize(previous) };
-  }, [data, range.from]);
+  }, [data, range.from, range.prevFrom]);
 
   const charts = useMemo(
     () => ({
