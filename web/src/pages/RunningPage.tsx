@@ -108,6 +108,7 @@ function WeeklySpark({ weeks }: { weeks: { weekStart: string; km: number }[] }) 
 }
 
 const PREVIOUS_LABEL: Record<Period, string> = {
+  "1w": "vs semana anterior",
   "3m": "vs 3 meses anteriores",
   "6m": "vs 6 meses anteriores",
   "1y": "vs ano anterior",

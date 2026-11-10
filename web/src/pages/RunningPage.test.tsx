@@ -102,6 +102,31 @@ describe("RunningPage", () => {
     expect(summary().queryByText(/vs /)).not.toBeInTheDocument();
   });
 
+  it("filters the last 7 days with '1 semana', compared with the week before", async () => {
+    // 5 km in the week before (Oct 23–29), 8 km in the last 7 days (Oct 30–Nov 5)
+    const weekRuns = [
+      run(1, "2026-10-25 07:00:00", 5000, 1500),
+      run(2, "2026-10-30 07:00:00", 3000, 900),
+      run(3, "2026-11-05 07:00:00", 5000, 1500),
+    ];
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () =>
+      Response.json({ runs: weekRuns }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    renderPage();
+    await screen.findByRole("group", { name: "Resumo do período" });
+    fireEvent.click(screen.getByRole("button", { name: "1 semana" }));
+    expect(screen.getByRole("button", { name: "1 semana" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(await summary().findByText("8,0 km")).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([u]) => String(u))).toContain("/api/runs?from=2026-10-23");
+    const distance = summary().getByText("Distância").closest(".stat-tile")!;
+    expect(distance).toHaveTextContent("+60%");
+    expect(distance).toHaveTextContent("vs semana anterior");
+  });
+
   it("adds a health × training section that asks for the period's health history", async () => {
     const fetchMock = mockApi();
     renderPage();
